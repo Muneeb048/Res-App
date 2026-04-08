@@ -35,7 +35,9 @@ const getMenuBySlugPublic = async (slugParam) => {
   const menuItems = await MenuItem.find({
     restaurant_id: restaurant._id,
     availability: "available",
-  }).sort({ category_name: 1, name: 1 });
+  })
+    .sort({ category_name: 1, name: 1 })
+    .lean();
 
   const menu = {};
   for (const item of menuItems) {
