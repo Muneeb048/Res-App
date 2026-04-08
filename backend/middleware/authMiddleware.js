@@ -16,8 +16,7 @@ const protect = async (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // Fetch admin and include current_token to verify it's still active
-    const admin = await Admin.findById(decoded.id).select("+current_token");
+    const admin = await Admin.findById(decoded.id);
 
     if (!admin) {
       return res.status(401).json({
@@ -26,16 +25,7 @@ const protect = async (req, res, next) => {
       });
     }
 
-    // If stored token doesn't match — admin has logged out or logged in elsewhere
-    if (admin.current_token !== token) {
-      return res.status(401).json({
-        success: false,
-        message: "Session expired. Please login again.",
-      });
-    }
-
     req.user = admin;
-    req.token = token;
     next();
   } catch (error) {
     return res.status(401).json({

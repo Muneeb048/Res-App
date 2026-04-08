@@ -2,7 +2,8 @@ const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
 const connectDB = require("./config/db");
-const path = require("path");
+const authRoutes = require("./routes/authRoutes");
+const restaurantRoutes = require("./routes/restaurantRoutes");
 
 dotenv.config();
 connectDB();
@@ -10,29 +11,12 @@ connectDB();
 const app = express();
 
 // Middleware
-app.set("trust proxy", 1);
-const { globalLimiter } = require("./middleware/rateLimiter");
-app.use(globalLimiter);
-
 app.use(express.json());
 app.use(cors());
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true, limit: '50mb' }));
-
-// Static Folder for Uploads (Fallback for local storage)
-app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 
 // Routes
-app.use("/api/auth", require("./routes/authRoutes"));
-app.use("/api/restaurants", require("./routes/restaurantRoutes"));
-app.use(
-  "/api/restaurants/:restaurantId/menu-items",
-  require("./routes/menuItemRoutes")
-);
-app.use(
-  "/api/restaurants/:restaurantId/menu-items/:menuItemId/image-assets",
-  require("./routes/imageAssetRoutes")
-);
+app.use("/api/auth", authRoutes);
+app.use("/api/restaurants", restaurantRoutes);
 
 // Health check
 app.get("/", (req, res) => {

@@ -1,6 +1,4 @@
 const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
-const crypto = require("crypto");
 
 const adminSchema = new mongoose.Schema(
   {
@@ -49,11 +47,6 @@ const adminSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
-    current_token: {
-      type: String,
-      default: null,
-      select: false,
-    },
     is_suspended: {
       type: Boolean,
       default: false,
@@ -74,38 +67,5 @@ const adminSchema = new mongoose.Schema(
     },
   }
 );
-
-// Hash password before saving
-adminSchema.pre("save", async function () {
-  if (!this.isModified("password")) return;
-
-  const salt = await bcrypt.genSalt(10);
-  this.password = await bcrypt.hash(this.password, salt);
-});
-
-// Compare entered password with hashed password
-adminSchema.methods.matchPassword = async function (enteredPassword) {
-  return bcrypt.compare(enteredPassword, this.password);
-};
-
-// Generate 6-digit email verification PIN
-adminSchema.methods.generateVerificationPin = function () {
-  const pin = crypto.randomInt(100000, 999999).toString();
-
-  this.verification_pin = crypto.createHash("sha256").update(pin).digest("hex");
-  this.verification_pin_expires_at = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-
-  return pin;
-};
-
-// Generate 6-digit reset PIN
-adminSchema.methods.generateResetPin = function () {
-  const pin = crypto.randomInt(100000, 999999).toString();
-
-  this.reset_pin = crypto.createHash("sha256").update(pin).digest("hex");
-  this.reset_pin_expires_at = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-
-  return pin;
-};
 
 module.exports = mongoose.model("Admin", adminSchema);
